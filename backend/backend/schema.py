@@ -27,6 +27,18 @@ def _as_string_list(value):
     return [str(value)]
 
 
+def _upload_url(info, image):
+    """Full URL of an uploaded image, or '' when there is none."""
+    if not image:
+        return ''
+    try:
+        if not image.storage.exists(image.name):
+            return ''
+        return info.context.build_absolute_uri(image.url)
+    except Exception:
+        return ''
+
+
 class ProjectType(ObjectType):
     id = Int()
     title = String()
@@ -155,6 +167,8 @@ class ProfileType(ObjectType):
     yearsExperience = String()
     projectsCount = String()
     skillsCount = String()
+    heroImage = String()
+    aboutImage = String()
 
     coreValuesTags = JSONScalar()
     coreValues = JSONScalar()
@@ -174,6 +188,8 @@ class ProfileType(ObjectType):
     def resolve_yearsExperience(self, info): return getattr(self, 'years_experience', '')
     def resolve_projectsCount(self, info): return getattr(self, 'projects_count', '')
     def resolve_skillsCount(self, info): return getattr(self, 'skills_count', '')
+    def resolve_heroImage(self, info): return _upload_url(info, getattr(self, 'hero_image', None))
+    def resolve_aboutImage(self, info): return _upload_url(info, getattr(self, 'about_image', None))
     def resolve_coreValuesTags(self, info): return getattr(self, 'core_values_tags', []) or []
     def resolve_coreValues(self, info): return getattr(self, 'core_values', []) or []
     def resolve_devApproaches(self, info): return getattr(self, 'dev_approaches', []) or []

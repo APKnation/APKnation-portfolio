@@ -7,51 +7,54 @@
  *   <div v-reveal.left>...</div>           // slide from the left
  *   <div v-reveal.right>...</div>
  *   <div v-reveal.zoom>...</div>
+ *
+ * State lives in data attributes (not classes) so Vue :class updates never wipe
+ * it. Once the entrance finishes the state becomes "done", which releases
+ * `transition` back to the element so its own hover effects work.
  */
-const observers = new WeakMap()
+const handles = new WeakMap()
+const DURATION = 800
+
+const show = (el, state) => {
+  el.dataset.reveal = state
+  el.dataset.shown = ''
+}
 
 export default {
   mounted(el, binding) {
-    el.classList.add('reveal')
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      show(el, 'done')
+      return
+    }
 
     const delay = Number(binding.value) || 0
     el.style.setProperty('--reveal-delay', `${delay}ms`)
+    el.dataset.reveal = 'hidden'
+    if (binding.modifiers.left) el.dataset.revealFrom = 'left'
+    if (binding.modifiers.right) el.dataset.revealFrom = 'right'
+    if (binding.modifiers.zoom) el.dataset.revealFrom = 'zoom'
 
-    if (binding.modifiers.left) el.classList.add('reveal-left')
-    if (binding.modifiers.right) el.classList.add('reveal-right')
-    if (binding.modifiers.zoom) el.classList.add('reveal-zoom')
-
-    // Respect users who prefer less motion.
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      el.classList.add('is-visible')
-      return
-    }
-
-    if (typeof IntersectionObserver === 'undefined') {
-      el.classList.add('is-visible')
-      return
-    }
-
-    const observer = new IntersectionObserver(
+    const handle = { timer: 0 }
+    handle.observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          el.classList.add('is-visible')
-          observer.unobserve(el)
-        })
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        handle.observer.disconnect()
+        show(el, 'in')
+        handle.timer = setTimeout(() => show(el, 'done'), delay + DURATION)
       },
-      { threshold: 0.12, rootMargin: '0px 0px -60px 0px' },
+      // A low threshold so very tall blocks on small screens still trigger
+      { threshold: 0.01, rootMargin: '0px 0px -48px 0px' },
     )
-
-    observer.observe(el)
-    observers.set(el, observer)
+    handle.observer.observe(el)
+    handles.set(el, handle)
   },
 
   unmounted(el) {
-    const observer = observers.get(el)
-    if (observer) {
-      observer.disconnect()
-      observers.delete(el)
-    }
+    const handle = handles.get(el)
+    if (!handle) return
+    handle.observer.disconnect()
+    clearTimeout(handle.timer)
+    handles.delete(el)
   },
 }

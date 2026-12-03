@@ -2,8 +2,8 @@
   <div>
     <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
       <div>
-        <h2 class="text-2xl font-bold text-white">Profile</h2>
-        <p class="text-sm text-slate-400 mt-1">Edit your identity, about text, contact details and extra content.</p>
+        <h2 class="font-display text-3xl font-bold text-black">Profile</h2>
+        <p class="text-sm text-muted mt-1">Edit your identity, about text, contact details and extra content.</p>
       </div>
       <button class="admin-btn-ghost" @click="load">↻ Reload</button>
     </div>
@@ -13,28 +13,30 @@
 
     <form v-if="!loading" class="grid grid-cols-1 gap-6" @submit.prevent="save">
       <section v-for="section in sections" :key="section.title" class="admin-card p-6">
-        <h3 class="text-lg font-semibold text-white">{{ section.title }}</h3>
-        <p v-if="section.description" class="text-sm text-slate-400 mt-1">{{ section.description }}</p>
+        <h3 class="font-display text-xl font-semibold text-black">{{ section.title }}</h3>
+        <p v-if="section.description" class="text-sm text-muted mt-1">{{ section.description }}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5">
           <AdminField
             v-for="field in section.fields"
             :key="field.key"
             :field="field"
             :model-value="form[field.key]"
-            :error="fieldErrors[field.key]"
-            @update:model-value="updateField(field.key, $event)"
+            :image-preview="field.type === 'image' && !removed[field.key] ? form[field.key] : ''"
+            @update:model-value="form[field.key] = $event"
+            @file="pickImage(field.key, $event)"
+            @remove="removed[field.key] = true"
           />
         </div>
       </section>
 
-      <div class="sticky bottom-4 flex items-center justify-between gap-3 rounded-xl bg-slate-900/90 backdrop-blur border border-slate-700 px-5 py-4">
-        <span class="text-sm text-rose-300">{{ formError }}</span>
+      <div class="sticky bottom-4 flex items-center justify-between gap-3 rounded-input bg-white border border-line px-5 py-4">
+        <span class="text-sm font-semibold text-black">{{ formError }}</span>
         <button class="admin-btn-primary" :disabled="saving">
           {{ saving ? 'Saving…' : 'Save changes' }}
         </button>
       </div>
     </form>
-    <div v-else class="admin-card p-8 text-center text-slate-400">Loading…</div>
+    <div v-else class="admin-card p-8 text-center text-muted">Loading…</div>
   </div>
 </template>
 
@@ -43,7 +45,6 @@ import { ref, onMounted } from 'vue'
 import { useToast } from 'vue-toastification'
 import { useAuthStore, usePortfolioStore } from '@/stores/index'
 import { profileSections } from './configs'
-import { parseJsonField } from '@/utils/jsonField'
 import AdminField from './AdminField.vue'
 
 const auth = useAuthStore()
@@ -56,11 +57,16 @@ const loading = ref(false)
 const saving = ref(false)
 const error = ref('')
 const formError = ref('')
-const fieldErrors = ref({})
+const files = ref({})
+const removed = ref({})
 
-const updateField = (key, value) => {
-  form.value[key] = value
-  fieldErrors.value[key] = ''
+const pickImage = (key, file) => {
+  if (file) {
+    files.value[key] = file
+    delete removed.value[key]
+  } else {
+    delete files.value[key]
+  }
 }
 
 const load = async () => {
@@ -75,6 +81,8 @@ const load = async () => {
       }
     }
     form.value = next
+    files.value = {}
+    removed.value = {}
   } catch (e) {
     error.value = e.message
   } finally {
@@ -84,34 +92,25 @@ const load = async () => {
 
 const save = async () => {
   formError.value = ''
-  fieldErrors.value = {}
   const payload = {}
-  const problems = []
-
   for (const section of sections) {
     for (const field of section.fields) {
-      const value = form.value[field.key]
-      if (field.type === 'json') {
-        try {
-          payload[field.key] = parseJsonField(value)
-        } catch (e) {
-          fieldErrors.value[field.key] = e.message
-          problems.push(`${field.label}: ${e.message}`)
-        }
-      } else {
-        payload[field.key] = value
-      }
+      if (field.type !== 'image') payload[field.key] = form.value[field.key]
     }
   }
-
-  if (problems.length) {
-    formError.value = problems.join('  ')
-    return
-  }
+  for (const key of Object.keys(removed.value)) payload[`remove_${key}`] = true
 
   saving.value = true
   try {
-    await auth.apiFetch('/api/admin/profile/', { method: 'POST', body: JSON.stringify(payload) })
+    let body = JSON.stringify(payload)
+    if (Object.keys(files.value).length) {
+      body = new FormData()
+      for (const [key, value] of Object.entries(payload)) {
+        body.append(key, value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value ?? ''))
+      }
+      for (const [key, file] of Object.entries(files.value)) body.append(key, file)
+    }
+    await auth.apiFetch('/api/admin/profile/', { method: 'POST', body })
     toast.success('Profile saved.')
     await portfolio.fetchFromApi()
     await load()

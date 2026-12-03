@@ -21,6 +21,8 @@ class Profile(models.Model):
     years_experience = models.CharField(max_length=20, blank=True, default='1+')
     projects_count = models.CharField(max_length=20, blank=True, default='10+')
     skills_count = models.CharField(max_length=20, blank=True, default='5+')
+    hero_image = models.ImageField(upload_to='profile/', blank=True, null=True, help_text='Photo shown in the home page hero.')
+    about_image = models.ImageField(upload_to='profile/', blank=True, null=True, help_text='Photo shown on the About card.')
 
 
     # Admin-manageable presentation content (displayed in frontend)
@@ -38,7 +40,6 @@ class Profile(models.Model):
 
 
 class Project(models.Model):
-    CATEGORY_CHOICES = [('web', 'Web'), ('mobile', 'Mobile'), ('design', 'Design')]
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True, default='')
     image = models.ImageField(
@@ -48,7 +49,11 @@ class Project(models.Model):
         help_text='Upload the project screenshot/cover image (PNG, JPG or WebP).',
     )
     technologies = models.JSONField(default=list, blank=True)
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='web')
+    category = models.CharField(
+        max_length=255,
+        default='web',
+        help_text='One or more categories, comma separated, e.g. web,ai,design',
+    )
     demo_url = models.CharField(max_length=500, blank=True, default='#')
     github_url = models.CharField(max_length=500, blank=True, default='#')
     featured = models.BooleanField(default=False)

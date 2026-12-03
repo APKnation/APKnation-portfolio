@@ -95,7 +95,7 @@ export const usePortfolioStore = defineStore('portfolio', () => {
     error.value = null
     const query = `
       query {
-        profile { name title heroIntro aboutBio1 aboutBio2 aboutBio3 aboutSummary location email phone githubUrl instagramUrl whatsappUrl resumeUrl contactMessage yearsExperience projectsCount skillsCount }
+        profile { name title heroIntro aboutBio1 aboutBio2 aboutBio3 aboutSummary location email phone githubUrl instagramUrl whatsappUrl resumeUrl contactMessage yearsExperience projectsCount skillsCount heroImage aboutImage }
         projects { id title description image technologies category demoUrl githubUrl featured }
         skills { id name summary description level color image topics { id name percent } }
         experience { id position company location duration description technologies achievements }
@@ -145,7 +145,7 @@ export const usePortfolioStore = defineStore('portfolio', () => {
       }
       loadedFromApi.value = true
     } catch (e) {
-      error.value = e?.message || 'Failed to load portfolio data'
+      error.value = e?.message || 'Failed to load data'
       console.warn('Portfolio API fetch failed, no fallback data:', e)
     } finally {
       loading.value = false

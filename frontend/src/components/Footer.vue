@@ -1,69 +1,74 @@
 <template>
-  <footer class="bg-gradient-to-br from-primary-900 via-secondary-900 to-gray-900 text-white py-8 px-4">
-    <div class="max-w-7xl mx-auto">
-      <!-- Main Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <!-- About Section -->
-        <div class="space-y-3">
-          <h3 class="text-xl font-bold gradient-text">
-            {{ profile.name }}
-          </h3>
-          <div class="mt-4">
-            <h4 class="font-medium text-white mb-2 text-sm">Follow Me</h4>
-            <div class="flex space-x-3">
-              <a
-                v-for="social in socialLinks"
-                :key="social.name"
-                :href="social.url"
-                :class="social.hoverClass"
-                class="text-primary-300 transition-colors duration-200 transform hover:scale-110
-                       focus:outline-none focus:ring-2 focus:ring-gray-400/50 rounded-full p-1"
-                :aria-label="`Visit my ${social.name} profile`"
-                target="_blank"
-                rel="noopener noreferrer"
+  <footer class="border-t border-line bg-elevated text-content">
+    <!-- Brand moment CTA -->
+    <div class="brand-block text-white">
+      <div class="ui-container py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div>
+          <h2 class="h3-title !text-white">Have a project in mind?</h2>
+        </div>
+        <router-link to="/contact" class="ui-btn ui-btn--primary !border-white !text-white">
+          Start a conversation
+        </router-link>
+      </div>
+    </div>
+
+    <div class="ui-container py-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+        <!-- Explore -->
+        <div>
+          <h4 class="h3-title text-base">Explore</h4>
+          <ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-1">
+            <li v-for="item in quickLinks" :key="item.path">
+              <router-link
+                :to="item.path"
+                class="text-sm text-content hover:text-brand transition-colors duration-200"
               >
-                <component :is="social.icon" class="h-5 w-5" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+                {{ item.name }}
+              </router-link>
+            </li>
+          </ul>
         </div>
 
-        <!-- Newsletter Section -->
-        <div class="space-y-3">
-          <h3 class="text-lg font-bold text-white">Stay Updated</h3>
-          <p class="text-gray-300 text-sm">
-            Subscribe to my newsletter for the latest updates and articles.
-          </p>
-          <form @submit.prevent="subscribeNewsletter" class="flex flex-col sm:flex-row gap-2">
+        <!-- Newsletter -->
+        <div>
+          <h4 class="h3-title text-base">Stay updated</h4>
+          <form @submit.prevent="subscribeNewsletter" class="mt-4 flex flex-col sm:flex-row md:flex-col xl:flex-row gap-2">
             <input
               v-model="email"
               type="email"
               placeholder="Your email address"
               required
-              class="flex-1 px-3 py-2 bg-gray-800/50 border border-gray-600 rounded-lg
-                     focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
-                     text-white placeholder-gray-400 text-sm"
+              class="ui-input min-w-0 flex-1"
               aria-label="Enter your email address"
             />
             <button
               type="submit"
               :disabled="isSubscribing"
-              class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg
-                     font-medium transition-colors duration-200 whitespace-nowrap text-sm
-                     disabled:opacity-50 disabled:cursor-not-allowed"
+              class="ui-btn ui-btn--primary whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {{ isSubscribing ? 'Subscribing...' : 'Subscribe' }}
+              {{ isSubscribing ? 'Subscribing…' : 'Subscribe' }}
             </button>
           </form>
         </div>
       </div>
 
-      <!-- Bottom Section -->
-      <div class="border-t border-gray-700 mt-6 pt-4">
-        <div class="flex flex-col items-center justify-center text-center">
-          <p class="text-gray-400 text-sm">
-            © {{ currentYear }} {{ profile.name }}. All rights reserved.
-          </p>
+      <!-- Bottom -->
+      <div class="mt-8 pt-5 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-muted">
+          © {{ currentYear }} {{ profile.name }}. All rights reserved.
+        </p>
+        <div class="flex items-center gap-4">
+          <a
+            v-for="social in socialLinks"
+            :key="social.name"
+            :href="social.url"
+            :aria-label="`Visit my ${social.name} profile`"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-content hover:text-brand transition-colors duration-200 focus-visible:shadow-focus rounded"
+          >
+            <component :is="social.icon" class="h-5 w-5" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </div>
@@ -82,13 +87,22 @@ const profile = computed(() => portfolioStore.profile)
 const email = ref('')
 const isSubscribing = ref(false)
 
+const quickLinks = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about' },
+  { name: 'Skills', path: '/skills' },
+  { name: 'Experience', path: '/experience' },
+  { name: 'Projects', path: '/projects' },
+  { name: 'Contact', path: '/contact' },
+]
+
 const socialLinks = computed(() => {
   const p = profile.value || {}
   return [
-    { name: 'GitHub', url: p.githubUrl || 'https://github.com/', icon: Github, hoverClass: 'hover:text-gray-400' },
-    { name: 'TikTok', url: 'https://www.tiktok.com/APKnation', icon: MessageCircle, hoverClass: 'hover:text-secondary-400' },
-    { name: 'Instagram', url: p.instagramUrl || 'https://instagram.com/', icon: Instagram, hoverClass: 'hover:text-secondary-400' },
-    { name: 'WhatsApp', url: p.whatsappUrl || 'https://wa.me/', icon: Phone, hoverClass: 'hover:text-green-400' },
+    { name: 'GitHub', url: p.githubUrl || 'https://github.com/', icon: Github },
+    { name: 'TikTok', url: 'https://www.tiktok.com/APKnation', icon: MessageCircle },
+    { name: 'Instagram', url: p.instagramUrl || 'https://instagram.com/', icon: Instagram },
+    { name: 'WhatsApp', url: p.whatsappUrl || 'https://wa.me/', icon: Phone },
   ].filter((s) => s.url)
 })
 
@@ -98,7 +112,7 @@ const subscribeNewsletter = async () => {
   if (!email.value) return
   isSubscribing.value = true
   try {
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    await new Promise((resolve) => setTimeout(resolve, 1000))
     toast.success('Successfully subscribed to newsletter!')
     email.value = ''
   } catch (error) {

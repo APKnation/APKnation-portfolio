@@ -12,7 +12,7 @@ export const parseJsonField = (value, fallback = []) => {
     const trimmed = value.trim()
     const preview = trimmed.length > 48 ? `${trimmed.slice(0, 48)}…` : trimmed
     throw new Error(
-      `“${preview || '(empty)'}” is not valid JSON. Use a JSON array, e.g. ["Hard work", "Teamwork"].`,
+      `“${preview || '(empty)'}” is not valid JSON. Enter a JSON list or object, e.g. ["Hard work", "Teamwork"]. Check quotes and commas.`,
     )
   }
 }

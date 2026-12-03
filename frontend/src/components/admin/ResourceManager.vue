@@ -2,8 +2,8 @@
   <div>
     <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
       <div>
-        <h2 class="text-2xl font-bold text-white">{{ config.title }}</h2>
-        <p class="text-sm text-slate-400 mt-1">Add, edit and remove {{ config.title.toLowerCase() }}.</p>
+        <h2 class="font-display text-3xl font-bold text-black">{{ config.title }}</h2>
+        <p class="text-sm text-muted mt-1">Add, edit and remove {{ config.title.toLowerCase() }}.</p>
       </div>
       <button class="admin-btn-primary" @click="openCreate">+ Add {{ config.singular }}</button>
     </div>
@@ -11,11 +11,11 @@
     <div v-if="error" class="admin-alert mb-4">{{ error }}</div>
 
     <div class="admin-card overflow-x-auto">
-      <div v-if="loading" class="p-8 text-center text-slate-400">Loading…</div>
+      <div v-if="loading" class="p-8 text-center text-muted">Loading…</div>
       <template v-else>
         <table v-if="items.length" class="w-full text-left">
           <thead>
-            <tr class="text-xs uppercase tracking-wider text-slate-400 border-b border-slate-700">
+            <tr class="text-xs uppercase tracking-wider text-muted border-b border-line">
               <th v-for="col in config.columns" :key="col.key" class="px-4 py-3 font-semibold">
                 {{ col.label }}
               </th>
@@ -26,45 +26,45 @@
             <tr
               v-for="item in items"
               :key="item.id"
-              class="border-b border-slate-700/60 last:border-0 hover:bg-slate-700/30 transition"
+              class="border-b border-line last:border-0 hover:bg-elevated transition-colors duration-200"
             >
               <td v-for="col in config.columns" :key="col.key" class="px-4 py-3 align-middle">
                 <img
                   v-if="col.type === 'image' && item.image"
                   :src="item.image"
                   :alt="item.title || item.name"
-                  class="w-12 h-10 object-cover rounded-md border border-slate-600"
+                  class="w-12 h-10 object-cover rounded-md border border-line"
                 />
-                <span v-else-if="col.type === 'image'" class="text-slate-500 text-sm">—</span>
+                <span v-else-if="col.type === 'image'" class="text-muted text-sm">None</span>
                 <span
                   v-else-if="col.type === 'bool'"
                   class="text-xs px-2 py-1 rounded-full"
-                  :class="item[col.key] ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-600/40 text-slate-400'"
+                  :class="item[col.key] ? 'bg-accent-500 text-black' : 'bg-elevated text-muted'"
                 >
                   {{ item[col.key] ? 'Yes' : 'No' }}
                 </span>
-                <span v-else class="text-sm text-slate-200">{{ displayValue(col, item) }}</span>
+                <span v-else class="text-sm text-black">{{ displayValue(col, item) }}</span>
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
-                <button class="admin-btn-ghost text-sky-300" @click="openEdit(item)">Edit</button>
-                <button class="admin-btn-ghost text-rose-300" @click="remove(item)">Delete</button>
+                <button class="admin-btn-ghost admin-btn-ghost--edit mr-2" @click="openEdit(item)">Edit</button>
+                <button class="admin-btn-ghost admin-btn-ghost--delete" @click="remove(item)">Delete</button>
               </td>
             </tr>
           </tbody>
         </table>
-        <p v-else class="p-8 text-center text-slate-400">{{ config.empty }}</p>
+        <p v-else class="p-8 text-center text-muted">{{ config.empty }}</p>
       </template>
     </div>
 
     <!-- Create / edit modal -->
-    <div v-if="showModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" @click="closeModal" />
+    <div v-if="showModal" class="fixed inset-0 z-modal flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/50" @click="closeModal" />
       <div class="admin-card relative w-full max-w-3xl max-h-[90vh] flex flex-col">
-        <div class="flex items-center justify-between border-b border-slate-700 px-6 py-4">
-          <h3 class="text-lg font-semibold text-white">
+        <div class="flex items-center justify-between border-b border-line px-6 py-4">
+          <h3 class="font-display text-xl font-semibold text-black">
             {{ editing ? 'Edit' : 'Add' }} {{ config.singular }}
           </h3>
-          <button class="text-slate-400 hover:text-white text-xl leading-none" @click="closeModal">✕</button>
+          <button class="text-muted hover:text-black text-xl leading-none" @click="closeModal">✕</button>
         </div>
 
         <div v-if="formError" class="admin-alert mx-6 mt-4">{{ formError }}</div>
@@ -83,8 +83,8 @@
           />
         </form>
 
-        <div class="flex items-center justify-between gap-3 border-t border-slate-700 px-6 py-4">
-          <span class="text-sm text-rose-300">{{ formError }}</span>
+        <div class="flex items-center justify-between gap-3 border-t border-line px-6 py-4">
+          <span class="text-sm font-semibold text-black">{{ formError }}</span>
           <div class="flex gap-3">
             <button class="admin-btn-ghost" @click="closeModal">Cancel</button>
             <button class="admin-btn-primary" :disabled="saving" @click="save">
@@ -104,6 +104,7 @@ import { useAuthStore, usePortfolioStore } from '@/stores/index'
 import { resourceConfigs } from './configs'
 import { parseJsonField } from '@/utils/jsonField'
 import AdminField from './AdminField.vue'
+import { parseCategories, categoryLabels } from '@/utils/categories'
 
 const props = defineProps({ resource: { type: String, required: true } })
 
@@ -136,7 +137,7 @@ const blankForm = () => {
     if (field.type === 'checkbox') result[field.key] = false
     else if (field.type === 'number') result[field.key] = 0
     else if (field.type === 'json') result[field.key] = '[]'
-    else result[field.key] = field.type === 'rows' ? [] : ''
+    else result[field.key] = ['rows', 'multiselect'].includes(field.type) ? [] : ''
   }
   return result
 }
@@ -146,7 +147,9 @@ const fromItem = (item) => {
   for (const field of config.value.fields) {
     const value = item[field.key]
     if (value === undefined || value === null) continue
-    if (field.type === 'list') {
+    if (field.type === 'multiselect') {
+      result[field.key] = parseCategories(value)
+    } else if (field.type === 'list') {
       result[field.key] = Array.isArray(value) ? value.join(', ') : ''
     } else if (field.type === 'json') {
       result[field.key] = typeof value === 'string' ? value : JSON.stringify(value, null, 2)
@@ -179,6 +182,9 @@ const load = async () => {
 
 const displayValue = (col, item) => {
   const field = config.value.fields.find((f) => f.key === col.key)
+  if (field?.type === 'multiselect') {
+    return categoryLabels(item[col.key]).join(', ')
+  }
   if (field?.options) {
     const option = field.options.find((o) =>
       (typeof o === 'object' ? o.value : o) === item[col.key],
@@ -219,7 +225,12 @@ const save = async () => {
   formError.value = ''
   fieldErrors.value = {}
   const missing = config.value.fields.find(
-    (f) => f.required && (form.value[f.key] === '' || form.value[f.key] === null || form.value[f.key] === undefined),
+    (f) =>
+      f.required &&
+      (form.value[f.key] === '' ||
+        form.value[f.key] === null ||
+        form.value[f.key] === undefined ||
+        (f.type === 'multiselect' && !form.value[f.key].length)),
   )
   if (missing) {
     formError.value = `${missing.label} is required.`
@@ -231,7 +242,9 @@ const save = async () => {
   for (const field of config.value.fields) {
     if (field.type === 'image') continue
     let value = form.value[field.key]
-    if (field.type === 'list') {
+    if (field.type === 'multiselect') {
+      value = value.join(',')
+    } else if (field.type === 'list') {
       value = (typeof value === 'string' ? value : '')
         .split(',')
         .map((part) => part.trim())

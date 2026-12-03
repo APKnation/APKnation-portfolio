@@ -1,6 +1,7 @@
 // Field definitions shared by the admin dashboard managers.
 // Types: text | textarea | number | checkbox | select | list | json | image | rows
 import { EDUCATION_TYPES } from '@/utils/education'
+import { PROJECT_CATEGORIES } from '@/utils/categories'
 
 export const resourceConfigs = {
   projects: {
@@ -25,9 +26,11 @@ export const resourceConfigs = {
       },
       {
         key: 'category',
-        label: 'Category',
-        type: 'select',
-        options: ['web', 'mobile', 'design'],
+        label: 'Categories',
+        type: 'multiselect',
+        options: PROJECT_CATEGORIES,
+        required: true,
+        hint: 'Pick every category that fits. The first one picked is listed first.',
       },
       { key: 'demo_url', label: 'Demo URL', type: 'text' },
       { key: 'github_url', label: 'GitHub URL', type: 'text' },
@@ -175,6 +178,26 @@ export const resourceConfigs = {
 
 export const profileSections = [
   {
+    title: 'Photos',
+    description: 'The home page and the About section each have their own picture.',
+    fields: [
+      {
+        key: 'hero_image',
+        label: 'Hero photo (home page)',
+        type: 'image',
+        removable: true,
+        hint: 'Shown in a circle, so a square photo with your face near the centre works best.',
+      },
+      {
+        key: 'about_image',
+        label: 'About photo',
+        type: 'image',
+        removable: true,
+        hint: 'Shown in a small circle on the About card.',
+      },
+    ],
+  },
+  {
     title: 'Identity & Hero',
     description: 'The headline shown on the home page.',
     fields: [
@@ -207,37 +230,6 @@ export const profileSections = [
       { key: 'instagram_url', label: 'Instagram URL', type: 'text' },
       { key: 'whatsapp_url', label: 'WhatsApp URL', type: 'text' },
       { key: 'resume_url', label: 'Resume URL', type: 'text' },
-      { key: 'contact_message', label: 'Contact message', type: 'textarea' },
-    ],
-  },
-  {
-    title: 'Extra Content (JSON)',
-    description: 'Advanced sections. Edit these as JSON using the documented structure.',
-    fields: [
-      {
-        key: 'core_values_tags',
-        label: 'Core value tags',
-        type: 'json',
-        hint: 'Array of strings, e.g. ["Hard work", "Teamwork"]',
-      },
-      {
-        key: 'core_values',
-        label: 'Core values & philosophy',
-        type: 'json',
-        hint: 'Array of { "title": "...", "description": "..." }',
-      },
-      {
-        key: 'dev_approaches',
-        label: 'Development approaches',
-        type: 'json',
-        hint: 'Array of { "title": "...", "description": "...", "color": "blue" }',
-      },
-      {
-        key: 'skill_categories',
-        label: 'Skill categories',
-        type: 'json',
-        hint: 'Array of { "title": "...", "subtitle": "...", "theme": "...", "items": [{ "name": "...", "percent": 80 }] }',
-      },
     ],
   },
 ]

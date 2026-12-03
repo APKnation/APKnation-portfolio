@@ -51,7 +51,7 @@
           </div>
 
           <div class="gd-meta">
-            <span>Poppins</span>
+            <span>Oswald / Roboto</span>
             <span>4px grid</span>
             <span>Flat surfaces</span>
             <span>0.2s motion</span>
@@ -168,7 +168,7 @@
     <footer class="gd-footer">
       <div class="gd-container gd-footer-inner">
         <span>gridline. — an original system built from a design brief.</span>
-        <span>Poppins · #326FF8 · #82B440</span>
+        <span>Oswald / Roboto · #82B440 · #5C0ABE</span>
       </div>
     </footer>
   </div>
@@ -206,7 +206,7 @@ const principles = [
   },
   {
     title: 'Color with purpose',
-    text: 'Blue leads the eye, green marks the accent, and neutrals keep the hierarchy calm and readable.',
+    text: 'Green leads the eye, purple marks the brand moments, and neutrals keep the hierarchy calm and readable.',
   },
   {
     title: 'Flat by default',
@@ -215,11 +215,12 @@ const principles = [
 ]
 
 const swatches = [
-  { name: 'Primary', hex: '#326FF8' },
-  { name: 'Accent', hex: '#82B440' },
+  { name: 'Primary', hex: '#82B440' },
+  { name: 'Accent', hex: '#5C0ABE' },
   { name: 'Surface', hex: '#FFFFFF' },
+  { name: 'Elevated', hex: '#F2F2F2' },
   { name: 'Text', hex: '#000000' },
-  { name: 'Muted', hex: '#666666' },
+  { name: 'Muted', hex: '#999999' },
 ]
 
 const submitForm = () => {

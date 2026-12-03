@@ -157,8 +157,9 @@ PROFILE_FIELDS = [
     'about_summary', 'location', 'email', 'phone', 'github_url', 'instagram_url',
     'whatsapp_url', 'resume_url', 'contact_message', 'years_experience',
     'projects_count', 'skills_count', 'core_values_tags', 'core_values',
-    'dev_approaches', 'skill_categories',
+    'dev_approaches', 'skill_categories', 'hero_image', 'about_image',
 ]
+PROFILE_IMAGE_FIELDS = {'hero_image', 'about_image'}
 PROFILE_JSON_FIELDS = {
     'core_values_tags', 'core_values', 'dev_approaches', 'skill_categories',
 }
@@ -211,6 +212,8 @@ def _serialize(resource, obj, request):
         data = {f: getattr(obj, f, '') for f in PROFILE_FIELDS}
         for f in PROFILE_JSON_FIELDS:
             data[f] = _json_value(data[f], [])
+        for f in PROFILE_IMAGE_FIELDS:
+            data[f] = _image_url(request, getattr(obj, f, None))
         return data
 
     cfg = RESOURCES[resource]
@@ -266,7 +269,7 @@ def _sync_topics(skill, items):
 def _apply(resource, obj, request, payload, files):
     if resource == 'profile':
         fields, json_fields, image_fields, fk_fields = (
-            PROFILE_FIELDS, PROFILE_JSON_FIELDS, set(), set()
+            PROFILE_FIELDS, PROFILE_JSON_FIELDS, PROFILE_IMAGE_FIELDS, set()
         )
     else:
         cfg = RESOURCES[resource]
@@ -350,6 +353,9 @@ def profile_view(request):
     payload, files = _request_data(request)
     if profile is None:
         profile = ProfileModel()
+    for f in PROFILE_IMAGE_FIELDS:
+        if _coerce('featured', payload.get(f'remove_{f}', False)):
+            setattr(profile, f, None)
     _apply('profile', profile, request, payload, files)
     return JsonResponse(_serialize('profile', profile, request))
 
