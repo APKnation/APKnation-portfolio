@@ -112,7 +112,11 @@ class ExperienceType(ObjectType):
 
 class EducationType(ObjectType):
     id = Int()
+    educationType = String()
     degree = String()
+
+    def resolve_educationType(self, info):
+        return getattr(self, 'education_type', 'degree') or 'degree'
     school = String()
     location = String()
     duration = String()

@@ -1,8 +1,5 @@
 <template>
   <div>
-    <!-- Simple Animation Background -->
-    <SimpleAnimation />
-
     <section
       id="hero"
       ref="hero"
@@ -22,6 +19,9 @@
         <div class="aurora-blob aurora-2 bottom-0 right-[10%] w-72 h-72 sm:w-96 sm:h-96 bg-cream-200/20"></div>
         <div class="aurora-blob aurora-3 top-1/3 right-1/3 w-56 h-56 sm:w-72 sm:h-72 bg-primary-400/40"></div>
       </div>
+
+      <!-- Floating shapes (hero only) -->
+      <SimpleAnimation />
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10 relative z-10 w-full">
         <div class="flex flex-col-reverse lg:flex-row items-center justify-between gap-8 lg:gap-0">

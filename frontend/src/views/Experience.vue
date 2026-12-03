@@ -1,5 +1,5 @@
 <template>
-  <section id="experience" class="py-6 sm:py-16 px-4 text-white dark:text-gray-100 relative z-10">
+  <section id="experience" class="py-6 sm:py-16 px-4 text-white dark:text-gray-100 relative z-10 section-navy">
     <div class="max-w-7xl mx-auto">
       <transition appear name="fade">
         <h2 v-reveal class="text-xl sm:text-2xl md:text-3xl font-bold text-center mb-3 sm:mb-4 md:mb-6 text-white dark:text-gray-100">
@@ -110,6 +110,10 @@
                          hover:scale-105 hover:shadow-xl hover:shadow-primary-500/20">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4">
                   <div class="flex-1">
+                    <span class="inline-block mb-1.5 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide
+                                 bg-primary-600/25 text-primary-300 border border-primary-500/40">
+                      {{ educationTypeLabel(edu.educationType) }}
+                    </span>
                     <h4 class="text-sm sm:text-base font-semibold text-white mb-1 group-hover:text-primary-300 transition-colors">
                       {{ edu.degree }}
                     </h4>
@@ -167,6 +171,7 @@
 import { computed } from 'vue'
 import { Building, Calendar, GraduationCap } from 'lucide-vue-next'
 import { usePortfolioStore } from '@/stores/index'
+import { educationTypeLabel } from '@/utils/education'
 
 const portfolioStore = usePortfolioStore()
 const experiences = computed(() => portfolioStore.experiences)

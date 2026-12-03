@@ -1,22 +1,29 @@
 <template>
-  <div id="app" :class="{ 'dark': isDarkMode }">
-    <ScrollProgress />
-    <CursorGlow />
-    <Navbar />
-    <main>
+  <div id="app" class="min-h-screen flex flex-col" :class="{ 'dark': isDarkMode }">
+    <template v-if="!isAdminRoute">
+      <ScrollProgress />
+      <CursorGlow />
+      <Navbar />
+    </template>
+    <main
+      class="flex-1"
+      :class="[mainTheme, { 'pt-16': $route.path !== '/' && !isAdminRoute }]"
+    >
       <router-view v-slot="{ Component, route }">
         <transition :name="route.meta.transition || 'fade'" mode="out-in">
           <component :is="Component" :key="route.path" />
         </transition>
       </router-view>
     </main>
-    <Footer />
+    <Footer v-if="!isAdminRoute" />
 
     <!-- Theme Toggle Button -->
     <button
+      v-if="!isAdminRoute"
       @click="toggleTheme"
       class="fixed bottom-8 right-8 z-50 p-4 bg-gradient-to-r from-primary-600 to-secondary-600 
-                 rounded-full shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300"
+                 rounded-full shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300
+                 hidden md:flex items-center justify-center"
       :aria-label="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
     >
       <Sun v-if="isDarkMode" class="w-6 h-6 text-white" />
@@ -27,6 +34,7 @@
 
 <script setup>
 import { computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useThemeStore, usePortfolioStore } from '@/stores/index'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
@@ -36,7 +44,22 @@ import { Sun, Moon } from 'lucide-vue-next'
 
 const themeStore = useThemeStore()
 const portfolioStore = usePortfolioStore()
+const route = useRoute()
 const isDarkMode = computed(() => themeStore.isDarkMode)
+const isAdminRoute = computed(
+  () => Boolean(route.meta.standalone) || route.path.startsWith('/admin'),
+)
+
+// Standalone routes keep the leftover (short-page) space in the section colour.
+const mainTheme = computed(() => {
+  return {
+    '/about': 'section-cream',
+    '/skills': 'section-sage',
+    '/experience': 'section-navy',
+    '/projects': 'section-cream',
+    '/contact': 'section-sage',
+  }[route.path] || ''
+})
 
 const toggleTheme = () => {
   themeStore.toggleTheme()
@@ -108,8 +131,7 @@ onMounted(() => {
 /* Force backgrounds with highest specificity */
 html.dark body,
 html.dark #app,
-.dark #app,
-.dark section {
+.dark #app {
   background-color: #0d3b66 !important;
 }
 
@@ -159,8 +181,7 @@ html.dark #app,
 /* Light mode keeps the same navy/cream/sage palette */
 html:not(.dark) body,
 html:not(.dark) #app,
-:not(.dark) #app,
-:not(.dark) section {
+:not(.dark) #app {
   background-color: #0d3b66 !important;
 }
 

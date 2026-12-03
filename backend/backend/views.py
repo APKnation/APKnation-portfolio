@@ -71,7 +71,8 @@ def experience_list(request):
 @require_GET
 def education_list(request):
     data = [{
-        'id': e.id, 'degree': e.degree, 'school': e.school, 'location': e.location,
+        'id': e.id, 'educationType': e.education_type, 'degree': e.degree,
+        'school': e.school, 'location': e.location,
         'duration': e.duration, 'status': e.status, 'description': e.description,
         'coursework': e.coursework or [],
     } for e in Education.objects.all()]

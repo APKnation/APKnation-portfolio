@@ -31,17 +31,15 @@
           >
             {{ item.name }}
           </router-link>
-          <a
-            :href="adminUrl"
-            target="_blank"
-            rel="noopener noreferrer"
+          <router-link
+            to="/admin/login"
             class="nav-link text-gray-300 hover:text-white hover:bg-gray-700/70
                      px-3 py-2 rounded-lg transition-all duration-300 text-sm
                      border border-gray-700/60 hover:border-gray-500/60"
             title="Portfolio admin (manage content)"
           >
             Admin
-          </a>
+          </router-link>
         </div>
 
         <!-- Mobile menu button -->
@@ -102,19 +100,27 @@
                        from-primary-400 to-secondary-400 transform scale-x-0
                        group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
           </router-link>
-          <a
-            :href="adminUrl"
-            target="_blank"
-            rel="noopener noreferrer"
+          <router-link
+            to="/admin/login"
             @click="closeMobileMenu"
             class="block px-3 py-2 rounded-lg text-gray-200 hover:bg-gray-700/70 transition-all duration-300 text-sm border border-gray-700/50"
           >
             Admin (manage content)
-          </a>
+          </router-link>
         </div>
 
         <!-- Mobile Menu Footer -->
         <div class="px-3 py-2 border-t border-gray-700/50">
+          <button
+            @click="themeStore.toggleTheme()"
+            class="w-full flex items-center justify-center gap-2 px-3 py-2 mb-2 rounded-lg
+                   text-gray-200 hover:bg-gray-700/70 transition-all duration-300 text-sm
+                   border border-gray-700/50"
+          >
+            <Sun v-if="isDarkMode" class="w-4 h-4" />
+            <Moon v-else class="w-4 h-4" />
+            <span>{{ isDarkMode ? 'Light mode' : 'Dark mode' }}</span>
+          </button>
           <div class="flex items-center justify-center space-x-3">
             <a
               v-if="profile.githubUrl"
@@ -153,12 +159,14 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { Menu, X, Github, Instagram, MessageCircle } from 'lucide-vue-next'
-import { usePortfolioStore } from '@/stores/index'
+import { Menu, X, Github, Instagram, MessageCircle, Sun, Moon } from 'lucide-vue-next'
+import { usePortfolioStore, useThemeStore } from '@/stores/index'
 
 const route = useRoute()
 const portfolioStore = usePortfolioStore()
+const themeStore = useThemeStore()
 const profile = computed(() => portfolioStore.profile)
+const isDarkMode = computed(() => themeStore.isDarkMode)
 const isMobileMenuOpen = ref(false)
 const scrolled = ref(false)
 
@@ -172,8 +180,6 @@ onMounted(() => {
 })
 
 onUnmounted(() => window.removeEventListener('scroll', onScroll))
-
-const adminUrl = (import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '') + '/admin/'
 
 const menuItems = [
   { name: 'Home', path: '/', icon: '🏠' },

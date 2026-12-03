@@ -144,7 +144,7 @@
   }
   
   .project-card {
-    @apply bg-gray-800/50 backdrop-blur-lg rounded-xl overflow-hidden 
+    @apply bg-gray-800 backdrop-blur-lg rounded-xl overflow-hidden 
            border border-primary-500/20 hover:border-primary-500/50 transition-all duration-500 
            hover:shadow-xl hover:shadow-primary-500/20;
   }
@@ -267,4 +267,108 @@
   .type-caret {
     animation: none !important;
   }
+}
+
+/* ---------- Section background themes (three-color palette) ---------- */
+.section-navy {
+  background-color: #0d3b66 !important;
+}
+
+.section-cream {
+  background-color: #faf0ca !important;
+}
+
+.section-sage {
+  background-color: #a1c181 !important;
+}
+
+/* Headings and lead text that sit directly on cream/sage backgrounds */
+html.dark .on-light-title,
+html:not(.dark) .on-light-title {
+  color: #0d3b66 !important;
+}
+
+html.dark .on-light-lead,
+html:not(.dark) .on-light-lead {
+  color: rgba(13, 59, 102, 0.78) !important;
+}
+
+html.dark .on-light-muted,
+html:not(.dark) .on-light-muted {
+  color: rgba(13, 59, 102, 0.6) !important;
+}
+
+/* ---------- Admin dashboard primitives ---------- */
+.admin-card {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 1rem;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+}
+
+.admin-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #475569;
+  background-color: #0f172a;
+  color: #e2e8f0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.admin-input:focus {
+  border-color: #34d399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.2);
+}
+.admin-input::placeholder {
+  color: #64748b;
+}
+
+.admin-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(to right, #059669, #10b981);
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.6rem 1.1rem;
+  transition: filter 0.2s, transform 0.2s;
+}
+.admin-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.admin-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.4rem 0.75rem;
+  transition: background-color 0.2s, color 0.2s;
+}
+.admin-btn-ghost:hover {
+  background-color: #334155;
+  color: white;
+}
+
+.admin-alert {
+  border-radius: 0.6rem;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  background-color: rgba(159, 18, 57, 0.18);
+  color: #fda4af;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
 }

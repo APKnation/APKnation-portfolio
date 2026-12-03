@@ -1,8 +1,8 @@
 <template>
-  <section id="skills" class="py-4 sm:py-6 px-4 text-white dark:text-gray-100 bg-gradient-to-br from-purple-900/40 via-blue-900/40 to-indigo-900/40 dark:from-purple-950/50 dark:via-blue-950/50 dark:to-indigo-950/50">
+  <section id="skills" class="py-4 sm:py-6 px-4 text-white dark:text-gray-100 section-sage">
     <div class="max-w-7xl mx-auto">
       <transition appear name="fade">
-        <h2 v-reveal class="text-xl sm:text-2xl md:text-3xl font-bold text-center mb-3 sm:mb-4 md:mb-6 text-white dark:text-gray-100">
+        <h2 v-reveal class="text-xl sm:text-2xl md:text-3xl font-bold text-center mb-3 sm:mb-4 md:mb-6 text-white dark:text-gray-100 on-light-title">
           My Skills
         </h2>
       </transition>
@@ -11,11 +11,11 @@
         <!-- Technical Skills Overview -->
         <div>
           <transition appear name="slide-up">
-            <h3 v-reveal class="text-base sm:text-lg md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-center text-white">
+            <h3 v-reveal class="text-base sm:text-lg md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-center text-white on-light-title">
               Technical Proficiency
             </h3>
           </transition>
-          <p class="text-center text-gray-400 dark:text-gray-500 text-sm max-w-3xl mx-auto mb-6">
+          <p class="text-center text-gray-400 dark:text-gray-500 text-sm max-w-3xl mx-auto mb-6 on-light-lead">
             My technical expertise spans across modern web development technologies, with a focus on building
             scalable, performant applications that deliver exceptional user experiences.
           </p>
@@ -88,15 +88,15 @@
               </div>
             </div>
           </div>
-          <p v-if="!skills.length" class="text-center text-gray-500 text-sm">
+          <p v-if="!skills.length" class="text-center text-gray-500 text-sm on-light-lead">
             {{ loading ? 'Loading skills…' : (error || 'No skills yet. Add them from the Django admin.') }}
           </p>
         </div>
 
         <!-- Development Methodologies (backend-managed) -->
-        <div>
+        <div v-if="devApproaches.length">
           <transition appear name="slide-up">
-            <h3 v-reveal class="text-base sm:text-lg md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-center text-white">
+            <h3 v-reveal class="text-base sm:text-lg md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-center text-white on-light-title">
               Development Approach
             </h3>
           </transition>
@@ -123,9 +123,9 @@
         </div>
 
         <!-- Skill Categories (backend-managed) -->
-        <div>
+        <div v-if="skillCategories.length">
           <transition appear name="slide-up">
-            <h3 v-reveal class="text-base sm:text-lg md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-center text-white">
+            <h3 v-reveal class="text-base sm:text-lg md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-center text-white on-light-title">
               Skill Categories
             </h3>
           </transition>

@@ -1,7 +1,6 @@
 <template>
   <div class="simple-animation-container">
-    <!-- Random Moving Elements -->
-    <div class="random-elements">
+    <!-- Random Moving Elements -->    <div class="random-elements">
       <!-- Floating Light Dots -->
       <div
         v-for="(dot, index) in lightDots"
@@ -207,13 +206,13 @@ const generateMovingTriangles = () => {
 
 <style scoped>
 .simple-animation-container {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   overflow: hidden;
 }
 

@@ -1,11 +1,11 @@
 <template>
-  <section id="contact" class="py-6 sm:py-16 text-white dark:text-gray-100">
+  <section id="contact" class="py-6 sm:py-16 text-white dark:text-gray-100 section-sage">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div v-reveal class="text-center mb-12">
         <h2 class="text-4xl font-extrabold text-white dark:text-gray-100 sm:text-5xl leading-tight mb-4">
-          <span class="gradient-text">Get In Touch</span>
+          <span class="on-light-title">Get In Touch</span>
         </h2>
-        <p class="text-lg text-gray-400 dark:text-gray-500 max-w-2xl mx-auto">
+        <p class="text-lg text-gray-400 dark:text-gray-500 max-w-2xl mx-auto on-light-lead">
           {{ profile.contactMessage || defaultMessage }}
         </p>
       </div>

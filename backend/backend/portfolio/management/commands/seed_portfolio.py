@@ -80,6 +80,7 @@ class Command(BaseCommand):
         if not Education.objects.exists():
             for i, e in enumerate(EDUCATION):
                 Education.objects.create(
+                    education_type=e.get('educationType') or e.get('education_type') or 'degree',
                     degree=e.get('degree', ''),
                     school=e.get('school', ''),
                     location=e.get('location', ''),

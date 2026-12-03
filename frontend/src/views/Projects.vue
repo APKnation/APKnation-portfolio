@@ -1,13 +1,13 @@
 <template>
-  <section id="projects" class="py-6 sm:py-16 px-4 text-white dark:text-gray-100">
+  <section id="projects" class="py-6 sm:py-16 px-4 text-white dark:text-gray-100 section-cream">
     <div class="max-w-7xl mx-auto">
       <transition appear name="fade">
-        <h2 v-reveal class="text-3xl sm:text-4xl font-bold text-center mb-12 sm:mb-16 gradient-text text-white dark:text-gray-100">
+        <h2 v-reveal class="text-3xl sm:text-4xl font-bold text-center mb-12 sm:mb-16 text-white dark:text-gray-100 on-light-title">
           My Projects 
         </h2>
       </transition>
       
-      <p class="text-center text-gray-400 dark:text-gray-500 text-sm max-w-3xl mx-auto mb-8">
+      <p class="text-center text-gray-400 dark:text-gray-500 text-sm max-w-3xl mx-auto mb-8 on-light-lead">
         Explore my diverse portfolio of projects showcasing practical applications of modern web technologies. 
         Each project represents unique challenges solved through innovative solutions and best practices.
       </p>
@@ -169,7 +169,7 @@
 
       <!-- No Results -->
       <div v-if="filteredProjects.length === 0" class="text-center py-12">
-        <p class="text-gray-400 text-lg">No projects found matching your criteria.</p>
+        <p class="text-gray-400 text-lg on-light-lead">No projects found matching your criteria.</p>
       </div>
 
       <!-- View All Projects Button -->

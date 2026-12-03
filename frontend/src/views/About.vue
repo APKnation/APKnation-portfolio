@@ -1,8 +1,8 @@
 <template>
-  <section id="about" class="py-6 sm:py-16 px-4 text-white dark:text-gray-100">
+  <section id="about" class="py-6 sm:py-16 px-4 text-white dark:text-gray-100 section-cream">
     <div class="max-w-7xl mx-auto">
       <transition appear name="fade">
-        <h2 v-reveal class="text-3xl sm:text-4xl font-bold text-center mb-12 sm:mb-16 text-white dark:text-gray-100">
+        <h2 v-reveal class="text-3xl sm:text-4xl font-bold text-center mb-12 sm:mb-16 text-white dark:text-gray-100 on-light-title">
           About Me
         </h2>
       </transition>
@@ -160,7 +160,7 @@
         <!-- Content with Advanced Card -->
         <transition appear name="slide-in-right">
           <div v-reveal.right="120" class="lg:w-2/3">
-            <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 sm:p-8
+            <div class="bg-gray-800 rounded-2xl p-6 sm:p-8
                        border border-gray-700/50 shadow-xl hover:shadow-2xl
                        transition-all duration-500 hover:border-gray-600/50">
 
@@ -266,9 +266,15 @@ import { computed } from 'vue'
 import { MapPin, Mail, Phone, Download } from 'lucide-vue-next'
 import AnimatedNumber from '@/components/AnimatedNumber.vue'
 import { usePortfolioStore } from '@/stores/index'
+import { educationTypeLabel } from '@/utils/education'
 
 const portfolioStore = usePortfolioStore()
 const profile = computed(() => portfolioStore.profile)
-const educationLabel = computed(() => portfolioStore.education?.[0]?.degree || 'Software Engineering')
+const educationLabel = computed(() => {
+  const first = portfolioStore.education?.[0]
+  if (!first) return 'Software Engineering'
+  const type = educationTypeLabel(first.educationType)
+  return type ? `${type} — ${first.degree || 'Software Engineering'}` : first.degree
+})
 const experienceLabel = computed(() => portfolioStore.experiences?.[0]?.position || profile.value.title)
 </script>

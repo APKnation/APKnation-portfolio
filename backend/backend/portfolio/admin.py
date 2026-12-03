@@ -102,5 +102,6 @@ class ExperienceAdmin(admin.ModelAdmin):
 
 @admin.register(Education)
 class EducationAdmin(admin.ModelAdmin):
-    list_display = ('degree', 'school', 'duration', 'status', 'sort_order')
+    list_display = ('degree', 'education_type', 'school', 'duration', 'status', 'sort_order')
+    list_filter = ('education_type',)
     ordering = ('sort_order', 'id')

@@ -99,7 +99,7 @@ export const usePortfolioStore = defineStore('portfolio', () => {
         projects { id title description image technologies category demoUrl githubUrl featured }
         skills { id name summary description level color image topics { id name percent } }
         experience { id position company location duration description technologies achievements }
-        education { id degree school location duration status description coursework }
+        education { id educationType degree school location duration status description coursework }
         contact { name email phone location message }
       }
     `
@@ -167,4 +167,97 @@ export const usePortfolioStore = defineStore('portfolio', () => {
     getProjectsByCategory,
     fetchFromApi,
   }
+})
+
+export const useAuthStore = defineStore('auth', () => {
+  const token = ref(localStorage.getItem('admin_token') || '')
+  const user = ref(JSON.parse(localStorage.getItem('admin_user') || 'null'))
+  const isAuthenticated = computed(() => Boolean(token.value))
+
+  const persist = () => {
+    if (token.value) {
+      localStorage.setItem('admin_token', token.value)
+      localStorage.setItem('admin_user', JSON.stringify(user.value))
+    } else {
+      localStorage.removeItem('admin_token')
+      localStorage.removeItem('admin_user')
+    }
+  }
+
+  const clearSession = () => {
+    token.value = ''
+    user.value = null
+    persist()
+  }
+
+  const apiFetch = async (url, options = {}) => {
+    const headers = { ...(options.headers || {}) }
+    if (token.value) headers.Authorization = `Bearer ${token.value}`
+    if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json'
+    }
+    const res = await fetch(url, { ...options, headers })
+    let data = null
+    const text = await res.text()
+    if (text) {
+      try {
+        data = JSON.parse(text)
+      } catch (e) {
+        data = text
+      }
+    }
+    if (res.status === 401) clearSession()
+    if (!res.ok) {
+      const message =
+        (data && data.error) ||
+        (typeof data === 'string' && data) ||
+        `Request failed (${res.status})`
+      throw new Error(message)
+    }
+    return data
+  }
+
+  const login = async (username, password) => {
+    const res = await fetch('/api/auth/login/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    })
+    let data = null
+    try {
+      data = await res.json()
+    } catch (e) {
+      data = null
+    }
+    if (!res.ok) {
+      throw new Error((data && data.error) || `Login failed (${res.status})`)
+    }
+    token.value = data.token
+    user.value = data.user
+    persist()
+    return data.user
+  }
+
+  const logout = async () => {
+    try {
+      await apiFetch('/api/auth/logout/', { method: 'POST' })
+    } catch (e) {
+      // Logout is stateless; ignore network errors.
+    }
+    clearSession()
+  }
+
+  const checkSession = async () => {
+    if (!token.value) return false
+    try {
+      const data = await apiFetch('/api/auth/me/')
+      user.value = data.user || null
+      persist()
+      return true
+    } catch (e) {
+      return false
+    }
+  }
+
+  return { token, user, isAuthenticated, apiFetch, login, logout, checkSession }
 })

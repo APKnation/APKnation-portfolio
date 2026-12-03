@@ -131,7 +131,21 @@ class Experience(models.Model):
 
 
 class Education(models.Model):
-    degree = models.CharField(max_length=300)
+    EDUCATION_TYPE_CHOICES = [
+        ('veta', 'VETA'),
+        ('degree', 'Degree'),
+        ('diploma', 'Diploma'),
+        ('advanced_certificate', 'Advanced Certificate'),
+        ('secondary', 'Secondary Education'),
+        ('primary', 'Primary Education'),
+    ]
+    education_type = models.CharField(
+        max_length=30,
+        choices=EDUCATION_TYPE_CHOICES,
+        default='degree',
+        help_text='Type of qualification: VETA, Degree, Diploma, Advanced Certificate, Secondary or Primary.',
+    )
+    degree = models.CharField(max_length=300, verbose_name='Qualification / field of study')
     school = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True, default='')
     duration = models.CharField(max_length=100, blank=True, default='')
