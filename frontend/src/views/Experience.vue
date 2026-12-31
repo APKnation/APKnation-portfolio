@@ -87,23 +87,23 @@
                   </div>
                 </div>
 
-                <div class="">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <p class="flex items-center gap-2 text-xs text-muted">
                     <Calendar class="w-3 h-3" />
                     {{ edu.duration }}
                   </p>
-                  <p class="text-sm font-medium text-brand mt-3">{{ edu.status }}</p>
+                  <p class="text-sm font-medium text-brand">{{ edu.status }}</p>
                 </div>
               </div>
 
               <p class="text-sm text-content mt-4">{{ edu.description }}</p>
               <div v-if="edu.coursework?.length" class="mt-4">
                 <p class="text-xs uppercase tracking-wider text-muted mb-2">Relevant coursework</p>
-                <div class="flex flex-wrap gap-2">
+                <div class="grid grid-cols-2 gap-2">
                   <span
                     v-for="course in edu.coursework"
                     :key="course"
-                    class="ui-tag !text-xs"
+                    class="ui-tag !text-xs min-w-0 break-words"
                   >{{ course }}</span>
                 </div>
               </div>
