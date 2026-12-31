@@ -6,3 +6,10 @@ frontend/.env
 
 # Django uploaded media
 backend/backend/media/
+
+# Vercel / build output
+.vercel
+.env*.local
+backend/backend/staticfiles/
+*.json.dump
+data.json

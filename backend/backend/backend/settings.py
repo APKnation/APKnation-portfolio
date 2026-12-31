@@ -5,6 +5,7 @@ Django settings for backend project.
 import os
 from pathlib import Path
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -16,18 +17,37 @@ try:
 except Exception:
     pass
 
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-663!2b$b9tvm&8ad7yu^y^9qrhsmy+*p#(1+yp0$49l8bit%ai',
-)
+ON_VERCEL = bool(os.environ.get('VERCEL'))
 
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if ON_VERCEL:
+        # Admin tokens are signed with this key: never fall back to a public one.
+        raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set in production.')
+    SECRET_KEY = 'django-insecure-local-development-only'
+
+DEBUG = os.environ.get(
+    'DJANGO_DEBUG', 'False' if ON_VERCEL else 'True'
+).lower() in ('1', 'true', 'yes')
 
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
     if h.strip()
 ]
+# Hostnames Vercel assigns to the deployment.
+VERCEL_HOSTS = [
+    os.environ[key]
+    for key in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL')
+    if os.environ.get(key)
+]
+ALLOWED_HOSTS += VERCEL_HOSTS
+CSRF_TRUSTED_ORIGINS = [f'https://{host}' for host in VERCEL_HOSTS]
+
+if ON_VERCEL:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -77,6 +97,7 @@ if os.environ.get('DATABASE_URL'):
         'default': dj_database_url.parse(
             os.environ['DATABASE_URL'],
             conn_max_age=600,
+            conn_health_checks=True,
             ssl_require=True
         )
     }
@@ -121,9 +142,20 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Uploaded media (skill images, etc.)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Vercel's filesystem is read-only, so uploads go to Vercel Blob when configured.
+USE_BLOB = bool(os.environ.get('BLOB_READ_WRITE_TOKEN') or os.environ.get('BLOB_STORE_ID'))
+STORAGES = {
+    'default': {
+        'BACKEND': 'backend.storage.VercelBlobStorage'
+        if USE_BLOB else 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
