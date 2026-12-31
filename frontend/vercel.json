@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://ap-knation-portfolio-l7hs-xi.vercel.app/api/$1" },
+    { "source": "/graphql/(.*)", "destination": "https://ap-knation-portfolio-l7hs-xi.vercel.app/graphql/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
