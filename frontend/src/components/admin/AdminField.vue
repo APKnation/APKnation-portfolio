@@ -5,9 +5,32 @@
       <span v-if="field.required" class="text-primary-500">*</span>
     </label>
 
+    <!-- Resume: upload a PDF or paste a link -->
+    <div v-if="field.type === 'resume'">
+      <input
+        type="file"
+        accept="application/pdf,.pdf"
+        class="admin-input"
+        :disabled="uploading"
+        @change="uploadResume"
+      />
+      <input
+        type="text"
+        :value="modelValue ?? ''"
+        placeholder="Or paste a link"
+        class="admin-input mt-2"
+        @input="emit('update:modelValue', $event.target.value)"
+      />
+      <p class="mt-1.5 text-xs text-muted">
+        {{ uploading ? 'Uploading…' : 'PDF, up to 4 MB. Saved as soon as it uploads.' }}
+        <a v-if="modelValue" :href="modelValue" target="_blank" rel="noopener" class="ml-1 text-primary-500">View current</a>
+      </p>
+      <p v-if="uploadError" class="mt-1 text-xs text-red-600">{{ uploadError }}</p>
+    </div>
+
     <!-- Long text -->
     <textarea
-      v-if="field.type === 'textarea'"
+      v-else-if="field.type === 'textarea'"
       :value="modelValue ?? ''"
       rows="3"
       class="admin-input"
@@ -166,6 +189,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Check } from 'lucide-vue-next'
 import { prettyJson } from '@/utils/jsonField'
+import { useAuthStore } from '@/stores/index'
 
 const props = defineProps({
   field: { type: Object, required: true },
@@ -175,6 +199,28 @@ const props = defineProps({
   error: { type: String, default: '' },
 })
 const emit = defineEmits(['update:modelValue', 'file', 'remove'])
+
+const auth = useAuthStore()
+const uploading = ref(false)
+const uploadError = ref('')
+const uploadResume = async (event) => {
+  const input = event.target
+  const file = input.files?.[0]
+  if (!file) return
+  uploadError.value = ''
+  uploading.value = true
+  try {
+    const body = new FormData()
+    body.append('resume', file)
+    const data = await auth.apiFetch('/api/admin/resume/', { method: 'POST', body })
+    emit('update:modelValue', data.resume_url)
+  } catch (e) {
+    uploadError.value = e.message
+  } finally {
+    uploading.value = false
+    input.value = ''
+  }
+}
 
 /* Show the chosen picture straight away, before saving */
 const localPreview = ref('')

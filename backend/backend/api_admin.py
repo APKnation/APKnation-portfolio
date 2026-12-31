@@ -12,6 +12,7 @@ import json
 
 from django.contrib.auth import authenticate, get_user_model
 from django.core import signing
+from django.core.files.storage import default_storage
 from django.http import JsonResponse
 from django.http.multipartparser import MultiPartParser
 from django.views.decorators.csrf import csrf_exempt
@@ -28,6 +29,7 @@ from portfolio.models import (
 
 TOKEN_SALT = 'portfolio.admin.auth'
 TOKEN_MAX_AGE = 60 * 60 * 24 * 7  # 7 days
+RESUME_MAX_BYTES = 4 * 1024 * 1024  # Vercel rejects request bodies over 4.5 MB
 
 # ---------------------------------------------------------------------------
 # Token helpers
@@ -395,3 +397,29 @@ def resource_detail(request, resource, pk):
     payload, files = _request_data(request)
     obj = _apply(resource, obj, request, payload, files)
     return JsonResponse(_serialize(resource, obj, request))
+
+
+@csrf_exempt
+@admin_required
+@require_http_methods(['POST'])
+def resume_upload(request):
+    """Store a PDF resume and point the profile at it."""
+    upload = request.FILES.get('resume')
+    if upload is None:
+        return JsonResponse({'error': 'Choose a PDF file'}, status=400)
+    if upload.size > RESUME_MAX_BYTES:
+        return JsonResponse({'error': 'Resume must be 4 MB or smaller'}, status=400)
+    is_pdf = upload.name.lower().endswith('.pdf') and upload.read(5) == b'%PDF-'
+    upload.seek(0)
+    if not is_pdf:
+        return JsonResponse({'error': 'Only PDF files are allowed'}, status=400)
+
+    name = default_storage.save('resume/resume.pdf', upload)
+    url = default_storage.url(name)
+    if url.startswith('https://'):
+        url += '?download=1'  # Blob sends the file as an attachment
+
+    profile = ProfileModel.objects.first() or ProfileModel()
+    profile.resume_url = url
+    profile.save()
+    return JsonResponse({'resume_url': url})

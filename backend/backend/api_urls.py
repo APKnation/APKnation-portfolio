@@ -21,6 +21,7 @@ urlpatterns = [
 
     # Admin CRUD (all require a Bearer token) - keep specific routes first
     path('admin/profile/', api_admin.profile_view),
+    path('admin/resume/', api_admin.resume_upload),
     path('admin/<str:resource>/', api_admin.resource_list),
     path('admin/<str:resource>/<int:pk>/', api_admin.resource_detail),
 ]

@@ -229,7 +229,7 @@ export const profileSections = [
       { key: 'github_url', label: 'GitHub URL', type: 'text' },
       { key: 'instagram_url', label: 'Instagram URL', type: 'text' },
       { key: 'whatsapp_url', label: 'WhatsApp URL', type: 'text' },
-      { key: 'resume_url', label: 'Resume URL', type: 'text' },
+      { key: 'resume_url', label: 'Resume (PDF)', type: 'resume' },
     ],
   },
 ]

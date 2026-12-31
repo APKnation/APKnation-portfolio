@@ -12,7 +12,7 @@ from django.core.files.storage import Storage
 from django.utils.deconstruct import deconstructible
 from vercel.blob.sync import delete_blob, put_blob
 
-ALLOWED_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp', '.gif'}
+ALLOWED_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf'}
 
 
 def _base_url():
@@ -27,7 +27,7 @@ def _base_url():
 class VercelBlobStorage(Storage):
     def _save(self, name, content):
         if posixpath.splitext(name)[1].lower() not in ALLOWED_EXTENSIONS:
-            raise SuspiciousFileOperation('Only PNG, JPG, WebP and GIF images are allowed.')
+            raise SuspiciousFileOperation('Only PNG, JPG, WebP, GIF and PDF files are allowed.')
         content.seek(0)
         put_blob(
             name,
