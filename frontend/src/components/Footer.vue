@@ -77,7 +77,8 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { Github, Instagram, MessageCircle, Phone } from 'lucide-vue-next'
+import { Github, Instagram, MessageCircle, Music2 } from 'lucide-vue-next'
+import { whatsappLink } from '@/utils/whatsapp'
 import { useToast } from 'vue-toastification'
 import { usePortfolioStore } from '@/stores/index'
 
@@ -100,9 +101,9 @@ const socialLinks = computed(() => {
   const p = profile.value || {}
   return [
     { name: 'GitHub', url: p.githubUrl || 'https://github.com/', icon: Github },
-    { name: 'TikTok', url: 'https://www.tiktok.com/APKnation', icon: MessageCircle },
+    { name: 'TikTok', url: p.tiktokUrl, icon: Music2 },
     { name: 'Instagram', url: p.instagramUrl || 'https://instagram.com/', icon: Instagram },
-    { name: 'WhatsApp', url: p.whatsappUrl || 'https://wa.me/', icon: Phone },
+    { name: 'WhatsApp', url: whatsappLink(p.whatsappNumber || p.phone), icon: MessageCircle },
   ].filter((s) => s.url)
 })
 

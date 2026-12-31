@@ -157,7 +157,7 @@ def _image_url(request, image):
 PROFILE_FIELDS = [
     'name', 'title', 'hero_intro', 'about_bio_1', 'about_bio_2', 'about_bio_3',
     'about_summary', 'location', 'email', 'phone', 'github_url', 'instagram_url',
-    'whatsapp_url', 'resume_url', 'contact_message', 'years_experience',
+    'whatsapp_number', 'tiktok_url', 'resume_url', 'contact_message', 'years_experience',
     'projects_count', 'skills_count', 'core_values_tags', 'core_values',
     'dev_approaches', 'skill_categories', 'hero_image', 'about_image',
 ]

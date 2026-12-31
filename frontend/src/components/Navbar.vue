@@ -115,8 +115,18 @@
                 <Instagram class="w-5 h-5" />
               </a>
               <a
-                v-if="profile.whatsappUrl || profile.phone"
-                :href="profile.whatsappUrl || ('https://wa.me/' + (profile.phone || '').replace(/[^0-9]/g, ''))"
+                v-if="profile.tiktokUrl"
+                :href="profile.tiktokUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-content hover:text-brand transition-colors duration-200"
+                aria-label="TikTok"
+              >
+                <Music2 class="w-5 h-5" />
+              </a>
+              <a
+                v-if="profile.whatsappNumber || profile.phone"
+                :href="whatsappLink(profile.whatsappNumber || profile.phone)"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="text-content hover:text-brand transition-colors duration-200"
@@ -135,7 +145,8 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { Menu, X, Github, Instagram, MessageCircle, Sun, Moon } from 'lucide-vue-next'
+import { Menu, X, Github, Instagram, MessageCircle, Music2, Sun, Moon } from 'lucide-vue-next'
+import { whatsappLink } from '@/utils/whatsapp'
 import { usePortfolioStore, useThemeStore } from '@/stores/index'
 import defaultPhoto from '@/assets/images/profile.jpg'
 

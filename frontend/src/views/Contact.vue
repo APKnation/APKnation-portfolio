@@ -100,17 +100,31 @@
               </a>
             </div>
 
-            <div v-if="profile.whatsappUrl || profile.phone" class="ui-tile flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 bg-elevated">
+            <div v-if="profile.tiktokUrl" class="ui-tile flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 bg-elevated">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center flex-shrink-0">
+                  <Music2 class="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 class="font-display text-lg font-semibold text-content">TikTok</h4>
+                </div>
+              </div>
+              <a :href="profile.tiktokUrl" target="_blank" rel="noopener noreferrer" class="text-brand hover:text-accent-600 transition-colors duration-200 flex items-center gap-2 text-sm font-medium">
+                Follow <ExternalLink class="w-4 h-4" />
+              </a>
+            </div>
+
+            <div v-if="profile.whatsappNumber || profile.phone" class="ui-tile flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 bg-elevated">
               <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center flex-shrink-0">
                   <MessageCircle class="w-6 h-6" />
                 </div>
                 <div>
                   <h4 class="font-display text-lg font-semibold text-content">WhatsApp</h4>
-                  <p class="text-sm text-muted">{{ profile.phone }}</p>
+                  <p class="text-sm text-muted">{{ profile.whatsappNumber || profile.phone }}</p>
                 </div>
               </div>
-              <a :href="profile.whatsappUrl || ('https://wa.me/' + (profile.phone || '').replace(/[^0-9]/g, ''))" target="_blank" rel="noopener noreferrer" class="text-brand hover:text-accent-600 transition-colors duration-200 flex items-center gap-2 text-sm font-medium">
+              <a :href="whatsappLink(profile.whatsappNumber || profile.phone)" target="_blank" rel="noopener noreferrer" class="text-brand hover:text-accent-600 transition-colors duration-200 flex items-center gap-2 text-sm font-medium">
                 Message <ExternalLink class="w-4 h-4" />
               </a>
             </div>
@@ -124,8 +138,9 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { Github, Instagram, MessageCircle, ExternalLink, Mail, MapPin, Send } from 'lucide-vue-next'
+import { Github, Instagram, MessageCircle, Music2, ExternalLink, Mail, MapPin, Send } from 'lucide-vue-next'
 import { useToast } from 'vue-toastification'
+import { whatsappLink } from '@/utils/whatsapp'
 import { usePortfolioStore } from '@/stores/index'
 
 const toast = useToast()
