@@ -42,10 +42,10 @@
               </div>
 
               <div v-if="skill.topics?.length" class="mt-5 pt-5 border-t border-line">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-                  <div v-for="topic in skill.topics" :key="topic.id || topic.name">
-                    <div class="flex justify-between text-xs mb-1.5">
-                      <span class="text-content font-medium truncate">{{ topic.name }}</span>
+                <div class="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-4">
+                  <div v-for="topic in skill.topics" :key="topic.id || topic.name" class="min-w-0 flex flex-col justify-end">
+                    <div class="flex justify-between items-end gap-2 text-xs mb-1.5">
+                      <span class="text-content font-medium min-w-0 break-words">{{ topic.name }}</span>
                       <span v-if="topic.percent" class="text-muted">{{ topic.percent }}%</span>
                     </div>
                     <div v-if="topic.percent" class="w-full overflow-hidden bg-elevated h-1">
