@@ -149,7 +149,7 @@
           </div>
           <div>
             <label class="gd-label" for="gd-email">Email</label>
-            <input id="gd-email" v-model="form.email" class="gd-input" type="email" placeholder="email@…" required />
+            <input id="gd-email" v-model="form.email" class="gd-input" type="email" placeholder="you@xxxx.com" required />
           </div>
           <div>
             <label class="gd-label" for="gd-message">What are you building?</label>

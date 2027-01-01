@@ -19,7 +19,7 @@
               </div>
               <div>
                 <label for="email" class="ui-label">Email <span class="text-accent-600">*</span></label>
-                <input type="email" id="email" autocomplete="email" v-model="form.email" required class="ui-input" placeholder="you@example.com" />
+                <input type="email" id="email" autocomplete="email" v-model="form.email" required class="ui-input" placeholder="you@xxxx.com" />
               </div>
             </div>
 
