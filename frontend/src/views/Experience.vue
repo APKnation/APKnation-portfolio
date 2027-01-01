@@ -156,7 +156,7 @@ const educationItems = computed(() =>
 </script>
 
 <style scoped>
-/* Two-tone timeline: blue = where we are heading, faded green = completed */
+/* Blue timeline: bright and glowing = now, faded = the past */
 .tl-row {
   position: relative;
   padding-left: 32px;
@@ -170,7 +170,7 @@ const educationItems = computed(() =>
   top: 0;
   bottom: -16px;
   width: 2px;
-  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 .tl-row:first-child::before { top: 34px; }
 .tl-row:last-child::before { bottom: auto; height: 34px; }
@@ -178,7 +178,9 @@ const educationItems = computed(() =>
 .tl-row.is-current::before {
   left: 7px;
   width: 4px;
-  background: var(--color-primary);
+  /* Bright at the top, fading into the past below */
+  background: linear-gradient(to bottom, var(--color-primary), color-mix(in srgb, var(--color-primary) 35%, transparent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
 
 /* Upward arrows: the path runs from the bottom (past) to the top (now) */
@@ -190,7 +192,7 @@ const educationItems = computed(() =>
   width: 18px;
   height: 22px;
   stroke-width: 2.5;
-  color: color-mix(in srgb, var(--color-accent) 60%, var(--section-bg));
+  color: color-mix(in srgb, var(--color-primary) 60%, var(--section-bg));
   background: var(--section-bg);
 }
 .is-current .tl-arrow {
@@ -200,6 +202,7 @@ const educationItems = computed(() =>
   height: 32px;
   stroke-width: 4;
   color: var(--color-primary);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 80%, transparent));
   animation: tl-rise 1.8s ease-in-out infinite;
 }
 @keyframes tl-rise {
@@ -210,6 +213,7 @@ const educationItems = computed(() =>
 /* Current: strong */
 .is-current .ui-card {
   border: 2px solid var(--color-primary);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 .is-current h4 {
   font-weight: 800;
@@ -237,12 +241,12 @@ const educationItems = computed(() =>
 }
 .is-done .tl-icon,
 .is-done .tl-type {
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
   color: var(--color-muted);
 }
 .is-done .tl-icon svg { color: var(--color-muted); }
 .is-done .tl-bullet {
-  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
