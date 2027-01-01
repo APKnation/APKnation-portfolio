@@ -174,6 +174,7 @@ const educationItems = computed(() =>
 }
 .tl-row:first-child::before { top: 34px; }
 .tl-row:last-child::before { bottom: auto; height: 34px; }
+.tl-row.is-current:first-child::before { top: 44px; } /* line starts under the arrow head */
 .tl-row:only-child::before { display: none; }
 .tl-row.is-current::before {
   left: 7px;
@@ -202,6 +203,7 @@ const educationItems = computed(() =>
   height: 32px;
   stroke-width: 4;
   color: var(--color-primary);
+  background: transparent; /* no box behind it, so only the arrow glows */
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary) 80%, transparent));
   animation: tl-rise 1.8s ease-in-out infinite;
 }
