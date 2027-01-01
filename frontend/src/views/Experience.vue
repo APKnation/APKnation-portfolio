@@ -17,7 +17,7 @@
               class="tl-row"
               :class="current ? 'is-current' : 'is-done'"
             >
-              <span class="tl-node" aria-hidden="true"></span>
+              <ArrowUp class="tl-arrow" aria-hidden="true" />
               <div class="ui-card ui-card--hover">
               <div class="flex flex-col gap-3">
                 <div class="flex-1">
@@ -76,7 +76,7 @@
               class="tl-row"
               :class="current ? 'is-current' : 'is-done'"
             >
-              <span class="tl-node" aria-hidden="true"></span>
+              <ArrowUp class="tl-arrow" aria-hidden="true" />
               <div class="ui-card ui-card--hover">
               <div class="flex flex-col gap-3">
                 <div class="flex-1">
@@ -126,7 +126,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Building, Calendar, GraduationCap } from 'lucide-vue-next'
+import { ArrowUp, Building, Calendar, GraduationCap } from 'lucide-vue-next'
 import { usePortfolioStore } from '@/stores/index'
 import { educationTypeLabel } from '@/utils/education'
 
@@ -140,11 +140,13 @@ const ONGOING = /\b(present|current|currently|now|ongoing|on[\s-]?going|(on|in)[
 const withState = (list, textOf) => {
   const flags = list.map((item) => ONGOING.test(textOf(item)))
   const anyOngoing = flags.includes(true)
-  return list.map((item, i) => ({
+  const entries = list.map((item, i) => ({
     item,
     ongoing: flags[i],
     current: anyOngoing ? flags[i] : i === 0,
   }))
+  // Current entries go on top, so the arrows read from the past (bottom) up.
+  return entries.sort((a, b) => b.current - a.current)
 }
 
 const workItems = computed(() => withState(experiences.value, (job) => job.duration || ''))
@@ -179,31 +181,30 @@ const educationItems = computed(() =>
   background: var(--color-primary);
 }
 
-.tl-node {
+/* Upward arrows: the path runs from the bottom (past) to the top (now) */
+.tl-arrow {
   position: absolute;
-  left: 3px;
-  top: 28px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
-  background: var(--color-surface);
-  transition: scale 0.3s ease;
-}
-.tl-row:hover .tl-node { scale: 1.2; }
-.is-current .tl-node {
+  z-index: 1;
   left: 0;
-  top: 25px;
+  top: 24px;
   width: 18px;
-  height: 18px;
-  border: 4px solid var(--color-surface);
-  background: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary);
-  animation: tl-pulse 2.4s ease-out infinite;
+  height: 22px;
+  stroke-width: 2.5;
+  color: color-mix(in srgb, var(--color-accent) 60%, var(--section-bg));
+  background: var(--section-bg);
 }
-@keyframes tl-pulse {
-  0% { box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent); }
-  70%, 100% { box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 11px transparent; }
+.is-current .tl-arrow {
+  left: -5px;
+  top: 20px;
+  width: 28px;
+  height: 32px;
+  stroke-width: 4;
+  color: var(--color-primary);
+  animation: tl-rise 1.8s ease-in-out infinite;
+}
+@keyframes tl-rise {
+  0%, 100% { translate: 0 2px; }
+  50% { translate: 0 -4px; }
 }
 
 /* Current: strong */
@@ -245,6 +246,6 @@ const educationItems = computed(() =>
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-current .tl-node { animation: none; }
+  .is-current .tl-arrow { animation: none; }
 }
 </style>
